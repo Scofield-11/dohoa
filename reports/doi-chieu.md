@@ -1,0 +1,14 @@
+# Đối chiếu
+Xem sources.json cho các cặp trùng SHA-256. Mã S01–S13 đánh theo lượt đọc. pages.json giữ một bản mỗi trang duy nhất. slide rỗng nghĩa là chưa xác nhận được số in. Trường subjects đối chiếu từng trang theo tools/crosswalk.mjs. Trang gộp có canonical và reason. Chưa quy mọi trang cùng nhóm là trùng.
+- S01 bổ sung lịch sử, phân loại và ứng dụng. S02 chú trọng GPU. S11 nối cả hai và bổ sung quét xen kẽ, VESA. S03 chuyển sang cắt xén, tô và phông từ trang 38, đối chiếu S05. S12 kết thúc bằng bài cung ở trang 41.
+- S03 tr.17–18 và S12 tr.21. Dùng tọa độ thay cho nhãn E và NE dễ bị đảo. Trong góc phần tám đầu, d = 2Δx(y + 1/2 − y_thật(x+1)). Nếu d > 0 giữ y, nếu d < 0 tăng y. Tại d = 0, chữ chọn tăng còn lưu đồ trang 18 giữ y. Chẳng hạn (0,0) đến (2,1) đi qua (1, 1/2). Hai ứng viên cùng lệch nửa đơn vị. Chọn tăng mặc định và ghi quy ước trong đề.
+- S06 tr.16 dùng vectơ hàng. Với vectơ cột, chuyển vị từng ma trận và đảo thứ tự tích. Tịnh tiến rồi xoay cho kết quả R T p.
+- S07 là biến đổi 3D. S08 và S13 là quan sát. Đối chiếu tr.4–41 cùng mạch, S08 có bài tập tr.42 và mở phần tô bóng tr.63. S13 kết thúc sớm hơn, không gán các trang Gouraud, Phong của S08 cho S13. S08 tr.74–76 viết Gauraud, chuẩn hóa Gouraud. Tách nội suy cường độ khỏi nội suy pháp tuyến tr.77–78.
+- S10 chủ yếu OpenGL cổ điển với GLUT, có cả chọn vật thể, ngăn xếp tên và hit record ở tr.26–33. Thực hành web diễn giải trạng thái bằng mô phỏng.
+- Đã xem S06 tr.11. Dòng y′ và ma trận dưới cùng không khớp phép cộng góc ở đầu slide. Dùng y′ = x sin θ + y cos θ. Kiểm tra θ = 0 cho y′ = y. Tr.25 chỉ thể hiện phản chiếu. Trượt 2D là mở rộng từ S07 tr.20 với z = 0.
+- S08 tr.53 dùng LESS, khởi tạo lớn nhất. S10 tr.21 và 33 là hình kết quả, không loại như trang trắng.
+
+- Đối chiếu hình S13 tr.4–41 với S08 cùng số. S13 tr.42–61 khớp S08 tr.43–62, S13 tr.62–70 khớp S08 tr.64–72, S13 tr.71 khớp S08 tr.79. Các nhãn 62/59, 69/59, 61/59, 67/59 giữ cả phần in sai tổng. S03 tr.7 lặp tr.6. S03 tr.51 có thêm phân loại so với tr.50. S11 tr.34 có thêm sơ đồ thành phần so với tr.33.
+- S04 tr.12 lấy phần dư C−K, M−K, Y−K. Ví dụ RGB (0,2 / 0,4 / 0,8) cho K = 0,2 và dư (0,6 / 0,4 / 0). Khi biểu diễn mực còn lại trên thang chuẩn hóa, chia tiếp cho 1−K, được (0,75 / 0,5 / 0). Bài tính phải ghi rõ cách dùng. S04 tr.19 giảm Y và Q trong khi I cũng là thành phần sắc. Muốn về đen với mọi màu, giảm cả ba tín hiệu.
+- S05 tr.8–9 và S03 tr.42–43 gọi cắt vùng theo từng biên là Sutherland-Cohen. Phân biệt Cohen–Sutherland dùng mã đoạn với Sutherland–Hodgman xuất đỉnh cho đa giác. S03 tr.47 và S05 tr.20 kiểm tra màu biên theo kiểu boundary fill. Tô theo màu hạt giống có điều kiện khác.
+- S08 tr.49 hướng V diễn đạt chưa rõ. Lấy V = mắt − A = (4,5,5) để khớp tích 14 với (1,1,1). Nếu đổi V thì phải đảo phép so. S08 tr.76 dùng nội suy song tuyến trên hình chữ nhật tại tâm, kết quả (8+9+2+4)/4 = 5,75. S09 tr.15–16 mô tả trường hợp bậc ba, số điểm nói chung là n+1 theo tr.23.

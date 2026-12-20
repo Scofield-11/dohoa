@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.agents/
+.env
+.env.*
+!.env.example
+*.log
+reports/screens/
+reports/*.json
+!reports/pages.json
+!reports/sources.json
+reports/coverage.md

@@ -1,0 +1,26 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+try{
+const p=await browser.newPage({viewport:{width:1440,height:900}})
+p.on('pageerror',err=>console.log('ERROR',err.message))
+p.setDefaultTimeout(4200)
+await p.goto('http://127.0.0.1:5184/trac-nghiem/cau/B')
+await p.locator('#opt0').click()
+await p.locator('.feedback.bad').waitFor()
+assert.equal(await p.locator('tbody tr').count(),7)
+await p.locator('.keyword').first().click()
+await p.getByText('Mở bài giảng đầy đủ').click()
+await p.getByText('Quay lại câu 1').first().click()
+await p.locator('.feedback.bad').waitFor()
+await p.getByText('Mở mô phỏng').click()
+await p.getByText('Tiến',{exact:true}).click()
+await p.getByText(/Quay lại câu 1/).click()
+await p.reload()
+await p.locator('.feedback.bad').waitFor()
+await p.goto('http://127.0.0.1:5184/trac-nghiem/cau/B')
+await p.locator('#opt2').click()
+await p.locator('.feedback.good').waitFor()
+await p.screenshot({path:'../audit/pilot.png'})
+console.log('B wrong, explanation, jump, lab, return, reload and correct OK')
+}finally{await browser.close()}

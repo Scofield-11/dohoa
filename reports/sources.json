@@ -1,0 +1,146 @@
+[
+ {
+  "folder": "materials",
+  "file": "CG-01-Gioithieu.pdf",
+  "sha256": "e56c1c49c8ea3a151654cb26395152654fd8aa725506968f14e1652651da9397",
+  "source": "S01",
+  "duplicate": false,
+  "count": 23
+ },
+ {
+  "folder": "materials",
+  "file": "CG-02-HethongdohoatrenPC.pdf",
+  "sha256": "5e0f906c5ed9cec6e35339da9db26661ec43d4cee9d016ff9ea0fa0cb0405cd1",
+  "source": "S02",
+  "duplicate": false,
+  "count": 40
+ },
+ {
+  "folder": "materials",
+  "file": "CG-03-Thuattoancosovedohoa.pdf",
+  "sha256": "0b9711b338a5686b3424580cf8cc73c8ffa14d162678ba5b5f003548fa7a2465",
+  "source": "S03",
+  "duplicate": false,
+  "count": 56
+ },
+ {
+  "folder": "materials",
+  "file": "DHMT-02-Mau va phoi mau.pdf",
+  "sha256": "062ecd431d0ee39be965cc8c39ff1dadabce058acf40b2976b9ba557624b03f3",
+  "source": "S04",
+  "duplicate": false,
+  "count": 27
+ },
+ {
+  "folder": "materials",
+  "file": "DHMT-04-Cac ky thuat trong do hoa 2D.pdf",
+  "sha256": "ff4bc1feae4f64e697d05d4938c78690668e096582b4708253200cb8e871d0ec",
+  "source": "S05",
+  "duplicate": false,
+  "count": 41
+ },
+ {
+  "folder": "materials",
+  "file": "DHMT-05-Phep bien doi do hoa 2D.pdf",
+  "sha256": "17930a586bd0180125d727631819922779b8a86ba1bd7864e10aeea697a24366",
+  "source": "S06",
+  "duplicate": false,
+  "count": 27
+ },
+ {
+  "folder": "materials",
+  "file": "DHMT-06-Phep bien doi do hoa 3D.pdf",
+  "sha256": "79b718a9d8f68dac79ea7f58ea2216c142f405c99871979a6f4b63187a4e7827",
+  "source": "S07",
+  "duplicate": false,
+  "count": 24
+ },
+ {
+  "folder": "materials",
+  "file": "DHMT-06-Quan sat 3D.pdf",
+  "sha256": "329b9f430b8b410e82e128ee82063c4d0c884df285012ad8ba605bf41d117f7c",
+  "source": "S08",
+  "duplicate": false,
+  "count": 79
+ },
+ {
+  "folder": "materials",
+  "file": "DHMT-07-Mo hinh hoa be mat.pdf",
+  "sha256": "25480f69d7b7f0f9d6a0f0aa380f6d8708dad5b1968939b9928acfd846a73a4b",
+  "source": "S09",
+  "duplicate": false,
+  "count": 37
+ },
+ {
+  "folder": "materials",
+  "file": "OpenGL_Basic.pdf",
+  "sha256": "5000a99f27748e422206c7cdd9fe5ebccfa3f8240228c343191ada3249f1628d",
+  "source": "S10",
+  "duplicate": false,
+  "count": 33
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-01-Tong quan DHMT.pdf",
+  "sha256": "34e4b01a4cf62c69778e1904b8089d202fdbce57000ec8dc1a77642443323630",
+  "source": "S11",
+  "duplicate": false,
+  "count": 58
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-03-Cac thuat toan co so ve do hoa.pdf",
+  "sha256": "d5ba787f965f2860e63290c3373bdbc5f012975c60928bd995772da91980aa95",
+  "source": "S12",
+  "duplicate": false,
+  "count": 41
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-04-Cac ky thuat trong do hoa 2D.pdf",
+  "sha256": "ff4bc1feae4f64e697d05d4938c78690668e096582b4708253200cb8e871d0ec",
+  "source": "S05",
+  "duplicate": true,
+  "count": 41
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-05-Phep-bien-doi-do-hoa-2D.pdf",
+  "sha256": "17930a586bd0180125d727631819922779b8a86ba1bd7864e10aeea697a24366",
+  "source": "S06",
+  "duplicate": true,
+  "count": 27
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-06-Phep-bien-doi-do-hoa-3D.pdf",
+  "sha256": "79b718a9d8f68dac79ea7f58ea2216c142f405c99871979a6f4b63187a4e7827",
+  "source": "S07",
+  "duplicate": true,
+  "count": 24
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-07-Mo-hinh-hoa-be-mat.pdf",
+  "sha256": "25480f69d7b7f0f9d6a0f0aa380f6d8708dad5b1968939b9928acfd846a73a4b",
+  "source": "S09",
+  "duplicate": true,
+  "count": 37
+ },
+ {
+  "folder": "Slides",
+  "file": "DHMT-08-Quan-sat-do-hoa-3D.pdf",
+  "sha256": "52f44cf9f777f687ba2fb23fed5032581793fde5f9cae3cc4a629571f6b22de8",
+  "source": "S13",
+  "duplicate": false,
+  "count": 71
+ },
+ {
+  "folder": "Slides",
+  "file": "OpenGL_Basic.pdf",
+  "sha256": "5000a99f27748e422206c7cdd9fe5ebccfa3f8240228c343191ada3249f1628d",
+  "source": "S10",
+  "duplicate": true,
+  "count": 33
+ }
+]
