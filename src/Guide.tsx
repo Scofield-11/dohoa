@@ -1,3 +1,4 @@
+import {sitePath,routePath} from './paths'
 import {Highlighter} from 'lucide-react'
 import {useEffect,useState} from 'react'
 import {dict,originals,mastery,stats} from './data'
@@ -30,7 +31,7 @@ export function Guide({t,qs}:{t:Topic,qs:Q[]}){
  {!!checks.length&&<><h3 id="luu-y">Điều dễ nhầm</h3>{checks.map(q=><details id={q.id} className="selfcheck" key={q.id}><summary>{q.prompt}</summary><p><b>{q.options[+q.key[0]].value}.</b> {q.options[+q.key[0]].why}</p></details>)}</>}
  {example&&<><h3 id="vi-du-ghep">Ví dụ giải từng bước</h3><p>{example.prompt.replace(/ Chọn kết quả theo thứ tự .+$/,'')}</p>
  <ol>{example.explain.split('\n').map(s=><li key={s}>{s}</li>)}</ol><WorkDiagram q={example}/>
- <p>Ôn lại bước đầu trong bài <a href={article(dict[example.detail!.first])}>{dict[example.detail!.first].name}</a>.</p></>}
+ <p>Ôn lại bước đầu trong bài <a href={sitePath(article(dict[example.detail!.first]))}>{dict[example.detail!.first].name}</a>.</p></>}
  </>
 }
 export function WorkDiagram({q}:{q:Q}){
@@ -51,9 +52,9 @@ export function Contents({t,qs}:{t:Topic,qs:Q[]}){
  scroll();addEventListener('scroll',scroll,true);return()=>removeEventListener('scroll',scroll,true)
  },[t])
  const m=mastery(db,qs)
- return <aside className="toc card"><h3>Trong bài</h3>{parts.map(([id,name])=><a key={id} aria-current={active===id?'location':undefined} href={location.pathname+location.search+'#'+id}>{name}</a>)}
+ return <aside className="toc card"><h3>Trong bài</h3>{parts.map(([id,name])=><a key={id} aria-current={active===id?'location':undefined} href={sitePath(routePath()+location.search+'#'+id)}>{name}</a>)}
  <hr/><b>Thành thạo</b><p>{m.score}</p><small>{m.count} câu đã làm · {m.guesses} đúng chưa chắc · {m.recovered} đã sửa</small>
- <a href="/cai-dat">Cách tính</a><button className="soft" onClick={()=>start(qs,t.name)}>Luyện {qs.length} câu</button>
+ <a href={sitePath('/cai-dat')}>Cách tính</a><button className="soft" onClick={()=>start(qs,t.name)}>Luyện {qs.length} câu</button>
  {qs.some(q=>stats(db,q.id).review)&&<button onClick={()=>start(qs.filter(q=>stats(db,q.id).review),'Ôn '+t.name)}>Ôn điểm yếu</button>}
  </aside>
 }

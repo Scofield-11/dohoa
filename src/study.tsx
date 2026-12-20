@@ -1,3 +1,4 @@
+import {sitePath,routePath} from './paths'
 import {Guide,Contents,WorkDiagram,foundation} from './Guide'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ArrowRight,BookOpen,ChevronLeft,ChevronRight,Check,X,Star,SlidersHorizontal,ArrowLeft,Search,Boxes,Copy,Maximize,Highlighter,NotebookPen} from 'lucide-react'
@@ -18,7 +19,7 @@ function Select({label,options,value,set}:{label:string,options:string[],value:s
  return <label>{label}<select value={value} onChange={e=>set(e.target.value)}>{options.map(s=><option key={s}>{s}</option>)}</select></label>
 }
 function Resume({run}:{run?:Run}){
- return run?<div className="card row between resume"><div><small>{run.done?'Lượt gần nhất':'Đang làm'} · Câu {run.i+1}/{run.list.length}</small><h3>{run.title}</h3></div><a className="primary" href={runURL(run)}>{run.done?'Xem lại':'Tiếp tục'}<ArrowRight size={17}/></a></div>:null
+ return run?<div className="card row between resume"><div><small>{run.done?'Lượt gần nhất':'Đang làm'} · Câu {run.i+1}/{run.list.length}</small><h3>{run.title}</h3></div><a className="primary" href={sitePath(runURL(run))}>{run.done?'Xem lại':'Tiếp tục'}<ArrowRight size={17}/></a></div>:null
 }
 function Scope({exam=false}){
  const [mode,M]=useState(modes[Number(params().get('mode'))||0]),[lvl,L]=useState('Tất cả'),[type,T]=useState('Tất cả'),[origin,O]=useState('Tất cả'),[chs,C]=useState<number[]>([]),[ts,S]=useState<string[]>([])
@@ -39,7 +40,7 @@ function Scope({exam=false}){
  <details open={idx===1}><summary>Chọn nhiều chủ đề ({ts.length})</summary><div className="formgrid">{topics.filter(t=>!chs.length||chs.includes(t.ch)).map(t=><label key={t.id} className="row"><input type="checkbox" checked={ts.includes(t.id)} onChange={e=>S(e.target.checked?[...ts,t.id]:ts.filter(id=>id!==t.id))}/>{t.name}</label>)}</div></details></details>
  {exam&&<><div className="formgrid">{[['Số câu',n,N,[20,30,40,50,60]],['Số phút',minutes,D,[15,30,45,60]]].map(([s,v,fn,nums]:any)=><label key={s}>{s}<input type="number" value={v||''} onChange={e=>fn(+e.target.value)} min="1"/><div className="actions">{nums.map((a:number)=><button key={a} className="soft" onClick={()=>fn(a)}>{a}</button>)}</div></label>)}</div>
  <div className="actions"><label><input type="checkbox" checked={rand} onChange={()=>R(!rand)}/> Trộn câu</label><label><input type="checkbox" checked={mix} onChange={()=>B(!mix)}/> Trộn đáp án</label></div></>}
- {idx===7&&<p>Câu trả lời sai hoặc chưa chắc đến hạn sau một ngày. <a href="/cai-dat">Xem lịch và cách tính</a></p>}
+ {idx===7&&<p>Câu trả lời sai hoặc chưa chắc đến hạn sau một ngày. <a href={sitePath('/cai-dat')}>Xem lịch và cách tính</a></p>}
  <div className="row between"><span role="status">{list.length} câu phù hợp {exam&&n>list.length?'· Không đủ câu cho đề này':''}</span>
  <button className="primary" disabled={!list.length||exam&&(n>list.length||n<1||minutes<1||!Number.isInteger(n)||!Number.isInteger(minutes))} onClick={()=>start((exam?rand?shuffled(list):list:idx===3?shuffled(list):list.sort((a,b)=>a.ch-b.ch||rank(a,b))).slice(0,exam?n:list.length),exam?'Đề thi '+n+' câu':mode,exam?minutes:0,exam?mix:idx===3)}>Bắt đầu {exam?'thi':'luyện'}<ArrowRight size={17}/></button></div></div>
 }
@@ -57,7 +58,7 @@ export function Exam(){
  const current=db.runs[db.exam||'']
  return <>{section('Thi thử','Bạn có thể đổi đáp án và đánh dấu câu cần xem lại. Lời giải chỉ hiện sau khi nộp bài.')}
  {current?<Resume run={current}/>:<Scope exam/>}
- <h2>Lịch sử thi</h2>{!Object.values(db.runs).some(r=>r.exam&&r.done)&&<p>Chưa có bài thi đã nộp.</p>}{Object.values(db.runs).reverse().filter(r=>r.exam&&r.done).map(r=><a key={r.id} className="card row between" href={runURL(r)+'?ket-qua'}>{new Date(r.done!).toLocaleString('vi')} · {r.list.filter(id=>r.answers[id].ok).length}/{r.list.length} đúng<ChevronRight/></a>)}</>
+ <h2>Lịch sử thi</h2>{!Object.values(db.runs).some(r=>r.exam&&r.done)&&<p>Chưa có bài thi đã nộp.</p>}{Object.values(db.runs).reverse().filter(r=>r.exam&&r.done).map(r=><a key={r.id} className="card row between" href={sitePath(runURL(r)+'?ket-qua')}>{new Date(r.done!).toLocaleString('vi')} · {r.list.filter(id=>r.answers[id].ok).length}/{r.list.length} đúng<ChevronRight/></a>)}</>
 }
 function Note({id}:{id:string}){
  return <details id={"note-"+id} className="note"><summary><NotebookPen size={17}/> Ghi chú {db.notes[id]?'· Đã lưu':''}</summary><textarea id={"text-"+id} aria-label="Ghi chú" key={id} defaultValue={db.notes[id]} placeholder="Viết điều bạn muốn nhớ…" onChange={e=>{db.notes[id]=e.target.value;save(false)}}/></details>
@@ -66,7 +67,7 @@ function StarBtn({id}:{id:string}){
  return <button title="Đánh dấu" aria-label="Đánh dấu" aria-pressed={!!db.stars[id]} onClick={()=>{db.stars[id]=!db.stars[id];save()}}><Star size={22} fill={db.stars[id]?'#ffb935':'none'}/></button>
 }
 function Keyword({t,children,id}:{t:Topic,children:ReactNode,id:string}){
- return <a id={id} className="keyword" href={article(t)} data-tip={t.def} onClick={e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();e.currentTarget.focus({preventScroll:true});go(location.pathname+'?doc='+t.id,false,true)}}>{children}</a>
+ return <a id={id} className="keyword" href={sitePath(article(t))} data-tip={t.def} onClick={e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();e.currentTarget.focus({preventScroll:true});go(routePath()+'?doc='+t.id,false,true)}}>{children}</a>
 }
 function Linked({text,q}:{text:string,q:Q}){
  const assoc:Record<string,string>={'xoay quanh gốc tọa độ':'rotate','điểm ảnh':'pixel','pháp tuyến':'normal','tham số quyết định':'decision','tô bóng phong':'phong','quy tắc hòa':'tie'}
@@ -78,7 +79,7 @@ function Panel({t,r}:{t:Topic,r:Run}){
  const leave=()=>go(runURL(r),true)
  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){if(history.state?.hops)history.back();else leave()} if(e.key==='Tab'){const links=[...document.querySelectorAll<HTMLElement>('.panel button,.panel a')],a=links[0],b=links.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b?.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a?.focus()}}};addEventListener('keydown',close);return()=>removeEventListener('keydown',close)},[])
  return <aside key={t.id} className="panel" role="dialog" aria-modal="true" aria-label={t.name}><div className="row between"><button onClick={leave}><ArrowLeft/> Quay lại câu {r.i+1}</button>{history.state?.hops>1&&<button onClick={()=>history.back()}>Mục trước</button>}<button aria-label="Đóng" onClick={leave}><X/></button></div><small>CHƯƠNG {pad(t.ch)} · {t.en}</small><h2>{t.name}</h2><p>{t.def}</p><div className="example">{t.example}</div><Diagram topic={t.id}/><p className="muted">{source(t.ref)}</p>
- <a id="open-lesson" className="primary" href={article(t).replace('#','?tu='+r.id+'#')}>Mở bài giảng đầy đủ<ArrowRight size={17}/></a><h3>Cùng chương</h3>{topics.filter(x=>x.ch===t.ch&&t.id!==x.id).map(x=><button id={'neighbor-'+x.id} className="wide between" key={x.id} onClick={()=>go(runURL(r)+'?doc='+x.id,false,true)}>{x.name}<ChevronRight size={17}/></button>)}</aside>
+ <a id="open-lesson" className="primary" href={sitePath(article(t).replace('#','?tu='+r.id+'#'))}>Mở bài giảng đầy đủ<ArrowRight size={17}/></a><h3>Cùng chương</h3>{topics.filter(x=>x.ch===t.ch&&t.id!==x.id).map(x=><button id={'neighbor-'+x.id} className="wide between" key={x.id} onClick={()=>go(runURL(r)+'?doc='+x.id,false,true)}>{x.name}<ChevronRight size={17}/></button>)}</aside>
 }
 const letter=(n:number)=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n]
 function Clock({end}:{end:number}){
@@ -89,8 +90,8 @@ function Clock({end}:{end:number}){
 }
 function Results({r}:{r:Run}){
  const ok=r.list.filter(id=>r.answers[id].ok).length
- return <div className="card">{section('Kết quả · '+ok+'/'+r.list.length+' câu đúng',r.list.filter(id=>!r.answers[id].values.length).length+' câu bỏ trống')}<div className="actions">{btn('Làm lại',()=>start(r.list.map(id=>questions[id]),r.title),'primary')}<a href={r.exam?'/thi-thu':'/trac-nghiem'}>Về danh sách</a></div>
- <h2>Phân tích chủ đề</h2><p>{[...causes,'Chưa phân loại'].map(s=>[s,r.list.filter(id=>!r.answers[id].ok&&(db.causes[id]||'Chưa phân loại')===s).length]).filter(a=>a[1]).map(a=>a.join(' · ')).join(' / ')}</p>{[...new Set(r.list.map(id=>questions[id].topic))].map(id=>{const ids=r.list.filter(x=>questions[x].topic===id);return <div className="result" key={id}><a href={article(dict[id])}>{dict[id].name}</a> · {ids.filter(x=>r.answers[x].ok).length}/{ids.length} đúng<div className="actions">{ids.map(x=><button key={x} className={r.answers[x].ok?'good':'bad'} onClick={()=>{r.i=r.list.indexOf(x);save();go(runURL(r))}}>Câu {r.list.indexOf(x)+1} · {r.answers[x].ok?'Đúng':db.causes[x]||'Xem lại'}</button>)}</div></div>})}</div>
+ return <div className="card">{section('Kết quả · '+ok+'/'+r.list.length+' câu đúng',r.list.filter(id=>!r.answers[id].values.length).length+' câu bỏ trống')}<div className="actions">{btn('Làm lại',()=>start(r.list.map(id=>questions[id]),r.title),'primary')}<a href={sitePath(r.exam?'/thi-thu':'/trac-nghiem')}>Về danh sách</a></div>
+ <h2>Phân tích chủ đề</h2><p>{[...causes,'Chưa phân loại'].map(s=>[s,r.list.filter(id=>!r.answers[id].ok&&(db.causes[id]||'Chưa phân loại')===s).length]).filter(a=>a[1]).map(a=>a.join(' · ')).join(' / ')}</p>{[...new Set(r.list.map(id=>questions[id].topic))].map(id=>{const ids=r.list.filter(x=>questions[x].topic===id);return <div className="result" key={id}><a href={sitePath(article(dict[id]))}>{dict[id].name}</a> · {ids.filter(x=>r.answers[x].ok).length}/{ids.length} đúng<div className="actions">{ids.map(x=><button key={x} className={r.answers[x].ok?'good':'bad'} onClick={()=>{r.i=r.list.indexOf(x);save();go(runURL(r))}}>Câu {r.list.indexOf(x)+1} · {r.answers[x].ok?'Đúng':db.causes[x]||'Xem lại'}</button>)}</div></div>})}</div>
 }
 export function Quiz({id,direct}:{id:string,direct:boolean}){
  const r=db.runs[id],q=r&&(db.attempts.find(h=>h.run===r.id&&h.qid===r.list[r.i])?.q||questions[r.list[r.i]]),panel=dict[params().get('doc')||''],result=params().has('ket-qua')
@@ -101,7 +102,7 @@ export function Quiz({id,direct}:{id:string,direct:boolean}){
  if(/^[1-5a-e]$/i.test(e.key)){const i=Number(e.key)-1;document.getElementById('opt'+(isNaN(i)?'abcde'.indexOf(e.key.toLowerCase()):i))?.click()}
  }addEventListener('keydown',key);return()=>removeEventListener('keydown',key)},[panel,result,q])
  if(direct)return Object.hasOwn(questions,id)?null:<p>Không tìm thấy câu hỏi.</p>
- if(!Object.hasOwn(db.runs,id)||!r||!q)return <a href="/trac-nghiem">Không tìm thấy lượt trên thiết bị này. Mở trắc nghiệm</a>
+ if(!Object.hasOwn(db.runs,id)||!r||!q)return <a href={sitePath('/trac-nghiem')}>Không tìm thấy lượt trên thiết bị này. Mở trắc nghiệm</a>
  if(result&&(!r.exam||r.done))return <Results r={r}/>
 const a=r.answers[q.id],t=dict[q.topic],order=r.orders[q.id],locked=!!a.at,multi=q.key.length>1,sorting=q.kind==='Sắp xếp',idx=r.i
  const mark=(values:string[],check=false)=>{if(locked)return;change(r,q,{values},check);if(check&&!r.exam)requestAnimationFrame(()=>{const el=ref.current;if(el&&el.getBoundingClientRect().top>innerHeight-170)el.scrollIntoView({block:'start'})})}
@@ -112,7 +113,7 @@ const variants=bank.filter(x=>x.variant&&x.topic===q.topic&&x.id!==q.id&&(x.id.s
  const similar=variants.length?variants:originals.filter(x=>x.topic===q.topic&&x.id!==q.id&&(!q.detail||x.detail))
 const back=r.parent&&db.runs[r.parent]
  return <div className={'quiz '+(panel?'withpanel':'')} key={q.id}>
- <div className="row between"><a href={r.exam?'/thi-thu':'/trac-nghiem'}><ChevronLeft size={17}/>{!locked&&!r.exam?titles[q.ch-1]:r.title}</a>{back&&<a href={runURL(back)}>Về câu gốc</a>}{r.exam&&!r.done&&<Clock end={r.end!}/>}</div>
+ <div className="row between"><a href={sitePath(r.exam?'/thi-thu':'/trac-nghiem')}><ChevronLeft size={17}/>{!locked&&!r.exam?titles[q.ch-1]:r.title}</a>{back&&<a href={sitePath(runURL(back))}>Về câu gốc</a>}{r.exam&&!r.done&&<Clock end={r.end!}/>}</div>
  <details id="numbers" className="numbers"><summary>Câu {idx+1} / {r.list.length} · Bảng câu hỏi</summary><div className="actions">{r.list.map((id,i)=><button key={id} className={idx===i?'primary':r.answers[id].at?r.answers[id].ok?'good':'bad':r.answers[id].values.length?'soft':'outline'} onClick={()=>move(i)}>{i+1}{r.answers[id].flag?' ★':''}</button>)}</div></details>
  <progress value={idx+1} max={r.list.length}/>
  <article className="card"><div className="row between"><small>CHƯƠNG {pad(t.ch)} · {q.kind} · {levels[q.level]}</small>{r.exam?<button aria-label="Gắn cờ" onClick={()=>change(r,q,{flag:!a.flag})}><Star fill={a.flag?'orange':'none'}/></button>:<StarBtn id={q.id}/>}</div>
@@ -131,8 +132,8 @@ const back=r.parent&&db.runs[r.parent]
  {(sorting?[...choices].sort((a,b)=>+a.k-Number(b.k)):choices).map(({k,i,value,why})=><p key={k}><b className={q.key.includes(k)&&!sorting?'yes':''}>{letter(i)}. {value}</b> — {why}</p>)}
  <div className="example">Ghi nhớ về <Keyword t={t} id="main-key">{t.name}</Keyword><p>{t.def}</p></div>
  <small>{q.origin} · {source(t.ref)}{q.detail&&q.detail.first!==t.id&&" · "+source(dict[q.detail.first].ref)}</small>
- <details id="more-help"><summary>Tôi vẫn chưa hiểu</summary>{q.detail&&<p>{dict[q.detail.first].example}</p>}<p>{q.id.endsWith('-case')?'Hãy so với trường hợp gần nhất. '+q.options.find((_,i)=>!q.key.includes(String(i)))!.why+' Trong bài này, dấu hiệu quyết định là '+t.def:t.example}</p>{topics.find(o=>o.ch===t.ch&&o!==t)&&<a href={article(t).replace('#','?tu='+r.id+'#')}>Đọc trong ngữ cảnh chương {pad(t.ch)}</a>}</details>
- <div className="actions"><a id="go-lesson" className="soft" href={article(t).replace('#','?tu='+r.id+'#')}><BookOpen size={18}/>Xem bài giảng đầy đủ</a>{!r.exam&&btn('Làm lại',()=>start([questions[q.id]],t.name,0,false,r.id))}{labQuestion(q)&&<a id="lab-link" className="soft" href={'/mo-phong/'+labQuestion(q)+'?tu='+r.id+'&q='+q.id}><Boxes size={18}/>Mở mô phỏng</a>}{similar.length>0&&btn('Làm câu tương tự',()=>start([shuffled(similar)[0]],'Luyện thêm',0,false,r.id))}</div>
+ <details id="more-help"><summary>Tôi vẫn chưa hiểu</summary>{q.detail&&<p>{dict[q.detail.first].example}</p>}<p>{q.id.endsWith('-case')?'Hãy so với trường hợp gần nhất. '+q.options.find((_,i)=>!q.key.includes(String(i)))!.why+' Trong bài này, dấu hiệu quyết định là '+t.def:t.example}</p>{topics.find(o=>o.ch===t.ch&&o!==t)&&<a href={sitePath(article(t).replace('#','?tu='+r.id+'#'))}>Đọc trong ngữ cảnh chương {pad(t.ch)}</a>}</details>
+ <div className="actions"><a id="go-lesson" className="soft" href={sitePath(article(t).replace('#','?tu='+r.id+'#'))}><BookOpen size={18}/>Xem bài giảng đầy đủ</a>{!r.exam&&btn('Làm lại',()=>start([questions[q.id]],t.name,0,false,r.id))}{labQuestion(q)&&<a id="lab-link" className="soft" href={sitePath('/mo-phong/'+labQuestion(q)+'?tu='+r.id+'&q='+q.id)}><Boxes size={18}/>Mở mô phỏng</a>}{similar.length>0&&btn('Làm câu tương tự',()=>start([shuffled(similar)[0]],'Luyện thêm',0,false,r.id))}</div>
  </div>}
  {!r.exam&&<><div className="actions confidence" >{['Chắc chắn','Chưa chắc','Mình đang đoán'].map(s=><button key={s} className={a.confidence===s?'selected':''} aria-pressed={s===a.confidence} onClick={()=>change(r,q,{confidence:s})}>{s}</button>)}</div><Note id={q.id}/></>}
  </article><div className="actions between controls"><button className="outline" disabled={!idx} onClick={()=>move(idx-1)}><ChevronLeft size={17}/>Câu trước</button>
@@ -144,17 +145,17 @@ export function Reader({ch,id}:{ch:number,id?:string}){
  const [full,F]=useState(false) ,[hide,H]=useState(()=>innerWidth<=760),[zoom,Z]=useState(false)
  const list=topics.filter(t=>t.ch===ch),t=dict[id||'']||list[0],r=db.runs[params().get('tu')||'']
  useEffect(()=>{Z(false);if(t){db.read[t.id]=Date.now();db.last=t.id;save(false)}},[t])
- if(!t)return <a href="/ly-thuyet/01">Mở chương 01</a>
+ if(!t)return <a href={sitePath('/ly-thuyet/01')}>Mở chương 01</a>
  const qs=byTopic(t.id),related=originals.filter(q=>q.detail?.first===t.id&&q.topic!==t.id),s=summary(db,qs),prev=topics[topics.indexOf(t)-1],next=topics[topics.indexOf(t)+1]
  const img=['system','graphics','crt','rgb','cmyk','perception','laser','output','raster'].includes(t.id)?'devices':['dimension','application','perspective','fov','vanish','camera','lambert','render','frustum','light','ray'].includes(t.id)?'room':''
  const alt=img==='room'?'Nhìn dọc các hàng gạch và so kích thước biểu kiến của khối hộp ở gần và xa.':'Đối chiếu hình trên màn hình phát sáng với mực màu phản xạ ánh sáng trên giấy.'
- const back=r?<a className="primary" href={runURL(r)}><ArrowLeft size={16}/>Quay lại câu {r.i+1}</a>:null
- return <div className={full?'fullscreen':''}><div className="actions toolbar">{back}<button className="outline" onClick={()=>H(!hide)}>Mục lục</button><a className="outline" href="/tra-cuu"><Search size={17}/>Tìm</a>
+ const back=r?<a className="primary" href={sitePath(runURL(r))}><ArrowLeft size={16}/>Quay lại câu {r.i+1}</a>:null
+ return <div className={full?'fullscreen':''}><div className="actions toolbar">{back}<button className="outline" onClick={()=>H(!hide)}>Mục lục</button><a className="outline" href={sitePath('/tra-cuu')}><Search size={17}/>Tìm</a>
  <button title="Giảm cỡ chữ" onClick={()=>{db.size=Math.max(16,db.size-1);save()}}>A−</button><button title="Tăng cỡ chữ" onClick={()=>{db.size=Math.min(28,db.size+1);save()}}>A+</button>
  <button title="Giãn dòng" onClick={()=>{db.leading=db.leading===1.8?2.2:1.8;save()}}>Giãn dòng</button><button title="Đọc toàn màn hình" onClick={()=>F(!full)}><Maximize size={18}/></button>
- <button title="Sao chép liên kết" onClick={async e=>{const b=e.currentTarget,url=location.origin+article(t).split('#')[0]+(location.hash||'#'+t.id);try{await navigator.clipboard.writeText(url);b.title='Đã sao chép'}catch{prompt('Sao chép liên kết bài học',url)}}}><Copy size={18}/></button></div>
+ <button title="Sao chép liên kết" onClick={async e=>{const b=e.currentTarget,url=location.origin+sitePath(article(t)).split('#')[0]+(location.hash||'#'+t.id);try{await navigator.clipboard.writeText(url);b.title='Đã sao chép'}catch{prompt('Sao chép liên kết bài học',url)}}}><Copy size={18}/></button></div>
  <div className={'reader '+(hide?'hiddenTree':'')}>
- {!hide&&<nav className="tree card">{titles.map((name,i)=><details key={name} open={ch===i+1}><summary>{pad(i+1)}. {name}</summary>{topics.filter(x=>x.ch===i+1).map(x=><a href={article(x)} className={x===t?'active':''} key={x.id}>{x.name}{db.read[x.id]?' ✓':''}</a>)}</details>)}</nav>}
+ {!hide&&<nav className="tree card">{titles.map((name,i)=><details key={name} open={ch===i+1}><summary>{pad(i+1)}. {name}</summary>{topics.filter(x=>x.ch===i+1).map(x=><a href={sitePath(article(x))} className={x===t?'active':''} key={x.id}>{x.name}{db.read[x.id]?' ✓':''}</a>)}</details>)}</nav>}
  <article data-topic={t.id} className="card reading" key={t.id} style={{fontSize:db.size,lineHeight:db.leading}}>
  <div id={t.id} className="row between"><small>CHƯƠNG {pad(ch)} · {titles[ch-1]}</small><div className="row"><button title="Tô sáng định nghĩa" aria-pressed={!!db.highlights[t.id]} onClick={()=>{db.highlights[t.id]=!db.highlights[t.id];save()}}><Highlighter size={18}/></button><StarBtn id={'topic-'+t.id}/></div></div>
  <h1>{t.name}</h1><small>{t.en}</small>
@@ -162,15 +163,15 @@ export function Reader({ch,id}:{ch:number,id?:string}){
  <p className={db.highlights[t.id]?'highlight':''}>{t.def}</p>
  <div id="vi-du" className="example"><strong>Ví dụ</strong><p>{t.example}</p></div>
  <Diagram topic={t.id}/>
- {img&&<figure><button aria-label="Phóng to hình" onClick={()=>Z(true)}><img className="scene" src={'/'+img+'.png'} alt={alt}/></button><figcaption>{alt} Minh họa AI.</figcaption></figure>}
- {zoom&&<button className="zoom" aria-label="Đóng hình" onClick={()=>Z(false)}><img src={'/'+img+'.png'} alt={alt}/></button>}
- {labTopic(t.id)&&<a className="soft" href={'/mo-phong/'+t.id+(r?'?tu='+r.id:'')}><Boxes size={18}/>Khám phá mô phỏng chương {pad(ch)}</a>}
+ {img&&<figure><button aria-label="Phóng to hình" onClick={()=>Z(true)}><img className="scene" src={sitePath('/'+img+'.png')} alt={alt}/></button><figcaption>{alt} Minh họa AI.</figcaption></figure>}
+ {zoom&&<button className="zoom" aria-label="Đóng hình" onClick={()=>Z(false)}><img src={sitePath('/'+img+'.png')} alt={alt}/></button>}
+ {labTopic(t.id)&&<a className="soft" href={sitePath('/mo-phong/'+t.id+(r?'?tu='+r.id:''))}><Boxes size={18}/>Khám phá mô phỏng chương {pad(ch)}</a>}
  <p><small>{t.id==='shear'?'Mở rộng':'Trong slide'} · {source(t.ref)}</small></p><Note id={'topic-'+t.id}/>
  <Guide t={t} qs={qs}/><h3 id="luyen">Tự kiểm tra</h3><p>{s.total} câu liên quan · {s.done} đã làm · {s.right} đúng lần đầu · {s.review} cần ôn</p>
  <div className="actions">{btn('Luyện mục này',()=>start(qs,t.name),'primary')}{s.wrong>0&&btn('Ôn câu sai',()=>start(qs.filter(q=>stats(db,q.id).wrong.length),t.name))}{back}</div>
  {related.length>0&&<details id="ung-dung"><summary>{related.length} bài sử dụng kiến thức này ở bước đầu</summary>{related.map(q=><button key={q.id} className="related" onClick={()=>start([q],'Vận dụng · '+t.name)}>{q.prompt}</button>)}</details>}
  <details id="lien-quan"><summary>Chọn câu liên quan</summary>{qs.map(q=><button className="related" key={q.id} onClick={()=>start([q],t.name)}>{q.prompt}</button>)}</details>
- <div className="actions between controls">{prev&&<a href={article(prev)}>← {prev.name}</a>}{next&&<a href={article(next)}>{next.name} →</a>}</div>
+ <div className="actions between controls">{prev&&<a href={sitePath(article(prev))}>← {prev.name}</a>}{next&&<a href={sitePath(article(next))}>{next.name} →</a>}</div>
  </article><Contents t={t} qs={qs}/></div></div>
 }
 export function Lookup(){
@@ -178,7 +179,7 @@ export function Lookup(){
  const term=fold(query.trim())
  const list=topics.filter(t=>!term||fold([t.name,t.en,t.def,t.example,t.ask,t.id,...foundation(t),...byTopic(t.id).flatMap(q=>[q.prompt,q.explain])].join(' ')).includes(term))
  return <>{section('Tra cứu')}<input className="lookup" aria-label="Tìm kiếm" autoFocus value={query} onChange={e=>Q(e.target.value)} placeholder="Từ khóa, hàm OpenGL, thuật toán…"/><p>{list.length} chủ đề</p>
- {list.map(t=><div key={t.id} className="card result"><small>CHƯƠNG {pad(t.ch)} · {t.en}</small><h3><a href={article(t)}>{t.name}</a></h3><p>{t.def}</p><div className="actions"><a href={article(t).split('#')[0]+'#vi-du'}>Đọc ví dụ</a>{btn('Luyện '+byTopic(t.id).length+' câu',()=>start(byTopic(t.id),t.name),'soft')}</div></div>)}</>
+ {list.map(t=><div key={t.id} className="card result"><small>CHƯƠNG {pad(t.ch)} · {t.en}</small><h3><a href={sitePath(article(t))}>{t.name}</a></h3><p>{t.def}</p><div className="actions"><a href={sitePath(article(t).split('#')[0]+'#vi-du')}>Đọc ví dụ</a>{btn('Luyện '+byTopic(t.id).length+' câu',()=>start(byTopic(t.id),t.name),'soft')}</div></div>)}</>
 }
 export function Errors(){
  const [group,G]=useState(params().has('star')?'Đã đánh dấu':'Từng sai'),[cause,C]=useState('Tất cả')
@@ -186,14 +187,14 @@ export function Errors(){
  return <>{section('Sổ tay lỗi sai')}<div className="actions">
  <Select label="Danh sách" options={['Từng sai','Cần ôn','Đã khắc phục','Đã đánh dấu','Lịch ôn']} value={group} set={G}/>
  <Select label="Nguyên nhân" options={['Tất cả',...causes]} value={cause} set={C}/>{!!list.length&&btn('Luyện lại '+list.length+' câu',()=>start(list,group),'primary')}</div>
- {group==='Đã đánh dấu'&&topics.filter(t=>db.stars['topic-'+t.id]).map(t=><p key={t.id}><a href={article(t)}>{t.name}</a></p>)}
- {!list.length&&<div className="card empty"><h2>Chưa có câu trong nhóm này</h2><a href="/trac-nghiem">Mở trắc nghiệm →</a></div>}
+ {group==='Đã đánh dấu'&&topics.filter(t=>db.stars['topic-'+t.id]).map(t=><p key={t.id}><a href={sitePath(article(t))}>{t.name}</a></p>)}
+ {!list.length&&<div className="card empty"><h2>Chưa có câu trong nhóm này</h2><a href={sitePath('/trac-nghiem')}>Mở trắc nghiệm →</a></div>}
  {list.map(q=>{const s=stats(db,q.id),h=s.wrong.at(-1)||s.history.at(-1),t=dict[q.topic]
- return <section key={q.id} className="card result"><div className="row between"><a href={article(t)}>{t.name}</a><StarBtn id={q.id}/></div><h3>{q.prompt}</h3>
+ return <section key={q.id} className="card result"><div className="row between"><a href={sitePath(article(t))}>{t.name}</a><StarBtn id={q.id}/></div><h3>{q.prompt}</h3>
 {h&&<><p>{new Date(h.answer.at!).toLocaleString('vi')} · Sai {s.wrong.length} lần · {s.review?s.unsure?'Chưa chắc':'Cần ôn':s.wrong.length?'Đã khắc phục':'Đã đúng'}</p>
  <p>Lượt {h.answer.ok?'gần nhất':'sai gần nhất'} chọn {h.answer.values.map(v=>h.q.options[+v]?.value||v).join(', ')||'bỏ trống'}. Đáp án đúng là {h.q.key.map(v=>h.q.options[+v]?.value||v).join(', ')}.</p>
  <p>{h.q.explain}</p><small>{source(t.ref)} · Ôn ngày {new Date(s.due).toLocaleDateString('vi')}</small>
  <Select label="Nguyên nhân tự đánh giá" options={['Chưa phân loại',...causes]} value={db.causes[q.id]||'Chưa phân loại'} set={c=>{if(c==='Chưa phân loại')delete db.causes[q.id];else db.causes[q.id]=c;save()}}/>
-<a href={runURL(db.runs[h.run])} onClick={()=>{const r=db.runs[h.run];r.i=r.list.indexOf(q.id);save()}}>Xem lời giải đầy đủ</a></>}
+<a href={sitePath(runURL(db.runs[h.run]))} onClick={()=>{const r=db.runs[h.run];r.i=r.list.indexOf(q.id);save()}}>Xem lời giải đầy đủ</a></>}
  <Note id={q.id}/></section>})}</>
 }

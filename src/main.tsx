@@ -1,3 +1,4 @@
+import {sitePath,routePath} from './paths'
 import React,{Suspense,useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {House,BookOpen,Boxes,ListChecks,Timer,NotebookPen,Search,Moon,Sun,PanelLeft,Menu,X,ArrowRight,ChevronRight,Layers3,BookOpenCheck,Settings2,Download,Upload,CloudDownload,Star,LayoutGrid,Rows3,GraduationCap,CalendarClock,Target,Play,Check,ChartNoAxesColumn} from 'lucide-react'
@@ -27,7 +28,7 @@ function Home(){
  <div className="meta"><span><BookOpen/> {titles.length} chương</span><i/><span><Layers3/>{topics.length} chủ đề</span><i/><span><ListChecks/>{originals.length} câu hỏi</span></div>
  <div className="actions"><button className="primary" onClick={()=>go(r?runURL(r):resumeURL(t))}>{r||db.last?'Tiếp tục học':'Bắt đầu học'}<ArrowRight size={19}/></button><button className="outline" onClick={()=>go('/trac-nghiem')}><ListChecks size={20}/>Trắc nghiệm</button></div>
  </div></section>
- {db.last&&<div className="row between resume card"><a href={resumeURL(t)}>Đọc tiếp · {t.name}</a>{r&&<a href={runURL(r)}>Tiếp tục câu {r.i+1} · {r.title}</a>}</div>}
+ {db.last&&<div className="row between resume card"><a href={sitePath(resumeURL(t))}>Đọc tiếp · {t.name}</a>{r&&<a href={sitePath(runURL(r))}>Tiếp tục câu {r.i+1} · {r.title}</a>}</div>}
  <div className="dashboard"><section><div className="row between sectionhead"><h2>Lộ trình học</h2><div className="switch"><button aria-label="Danh sách" aria-pressed={!grid} onClick={()=>setGrid(false)}><Rows3 size={18}/></button><button aria-label="Lưới" aria-pressed={grid} onClick={()=>setGrid(true)}><LayoutGrid size={18}/></button></div></div>
  <div className={grid?'tiles':'chapters'}>{titles.map((title,i)=>{
  const ch=i+1,ts=topics.filter(t=>t.ch===ch),count=ts.filter(t=>db.read[t.id]).length,p=Math.round(count/ts.length*100)||0
@@ -58,9 +59,9 @@ function Settings(){
 function App(){
  useDB()
  const [compact,toggle]=useState(false),[menu,open]=useState(false)
- const [,page,sub,id]=location.pathname.split('/'), item=nav.find(n=>n[0]===page)
+ const [,page,sub,id]=routePath().split('/'), item=nav.find(n=>n[0]===page)
  useEffect(()=>{document.documentElement.dataset.theme=db.dark?'dark':'light';document.title=(item?.[1]||'Cài đặt')+' · PixelLab'},[db.dark,page])
- useEffect(()=>{open(false)},[location.pathname])
+ useEffect(()=>{open(false)},[routePath()])
  useEffect(()=>{function key(e:KeyboardEvent){if(e.key==='Escape')open(false);if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();go('/tra-cuu')}}addEventListener('keydown',key);return()=>removeEventListener('keydown',key)},[])
  let content=<Home/>
  if(page==='trac-nghiem'||page==='thi-thu')content=sub?<Quiz id={id} direct={sub==='cau'}/>:page==='thi-thu'?<Exam/>:<Practice/>
@@ -72,13 +73,13 @@ function App(){
  return <div className={'app '+(compact?'compact ':'')+(menu?'mobileOpen':'')}>
  <a href="#main" className="skip">Đến nội dung</a>
  {menu&&<button className="scrim" aria-label="Đóng menu" onClick={()=>open(false)}/>}
- <aside className="sidebar"><a href="/" className="brand"><img src="/logo.svg" alt=""/>Pixel<span>Lab</span></a>
- <nav>{nav.map(([path,label,Icon],i)=><React.Fragment key={path}>{[0,3,6].includes(i)&&<small>{i===0?'Học tập':i===3?'Luyện tập':'Tiện ích'}</small>}<a href={'/'+path} onClick={()=>open(false)} className={path===page?'active':''}><Icon/>{label}</a></React.Fragment>)}</nav>
- <div className="sidefoot"><a href="/cai-dat" className={page==='cai-dat'?'active':''}><Settings2/>Cài đặt</a></div></aside>
+ <aside className="sidebar"><a href={sitePath('/')} className="brand"><img src={sitePath('/logo.svg')} alt=""/>Pixel<span>Lab</span></a>
+ <nav>{nav.map(([path,label,Icon],i)=><React.Fragment key={path}>{[0,3,6].includes(i)&&<small>{i===0?'Học tập':i===3?'Luyện tập':'Tiện ích'}</small>}<a href={sitePath('/'+path)} onClick={()=>open(false)} className={path===page?'active':''}><Icon/>{label}</a></React.Fragment>)}</nav>
+ <div className="sidefoot"><a href={sitePath('/cai-dat')} className={page==='cai-dat'?'active':''}><Settings2/>Cài đặt</a></div></aside>
  <div className="workspace"><header><button className="desktop" aria-label="Thu gọn điều hướng" onClick={()=>toggle(!compact)}><PanelLeft/></button><button className="mobile" aria-label="Mở menu" onClick={()=>open(true)}><Menu/></button><span className="crumb">{item?.[1]||'Cài đặt'}</span><button className="search" aria-label="Tìm bài học, thuật ngữ... Ctrl K" onClick={()=>go('/tra-cuu')}><Search size={18}/><span>Tìm bài học, thuật ngữ...</span><kbd>Ctrl K</kbd></button><button aria-label="Đổi giao diện" onClick={()=>{db.dark=!db.dark;save()}}>{db.dark?<Sun/>:<Moon/>}</button><button className="avatar" title="Dữ liệu cá nhân" onClick={()=>go('/cai-dat')}><GraduationCap/></button></header>
  <main id="main">{warning&&<p role="alert">{warning}</p>}{content}</main>
- <nav className="bottom">{nav.slice(0,4).map(([path,label,I],i)=><a key={path} href={'/'+path} className={path===page?'active':''}><I/>{i===2?'Mô phỏng':label}</a>)}<button onClick={()=>open(true)}><Menu/>Thêm</button></nav></div></div>
+ <nav className="bottom">{nav.slice(0,4).map(([path,label,I],i)=><a key={path} href={sitePath('/'+path)} className={path===page?'active':''}><I/>{i===2?'Mô phỏng':label}</a>)}<button onClick={()=>open(true)}><Menu/>Thêm</button></nav></div></div>
 }
-document.addEventListener('click',e=>{const a=(e.target as Element).closest('a');if(!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&a?.getAttribute('href')?.startsWith('/')){e.preventDefault();go(a.getAttribute('href')!)}})
-if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')
+document.addEventListener('click',e=>{const a=(e.target as Element).closest('a');if(!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&a?.getAttribute('href')?.startsWith('/')){e.preventDefault();go(routePath(a.getAttribute('href')!))}})
+if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register(sitePath('/sw.js'))
 load().then(()=>{createRoot(document.getElementById('root')!).render(<App/>);requestAnimationFrame(()=>requestAnimationFrame(position))})

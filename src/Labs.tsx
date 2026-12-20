@@ -1,3 +1,4 @@
+import {sitePath} from './paths'
 import {Steps} from './Timeline'
 import {labFor,labQuestion} from './labRoutes'
 import {Inks} from './Inks'
@@ -46,7 +47,7 @@ export default function Labs({id}:{id:string}){
  id=labFor(id)||id
  const k=Math.max(0,labs.findIndex(l=>l[0]===id))
  const initial=q&&labQuestion(q)===id?q.params:undefined
- return <><div className="heading"><h1>Phòng mô phỏng</h1>{r&&<a href={runURL(r)}>← Quay lại câu {r.i+1}</a>}</div>
+ return <><div className="heading"><h1>Phòng mô phỏng</h1>{r&&<a href={sitePath(runURL(r))}>← Quay lại câu {r.i+1}</a>}</div>
  <div className="actions lablist">{labs.map(([id,s],i)=><button key={id} className={i===k?'primary':'outline'} onClick={()=>go('/mo-phong/'+id+(r?'?tu='+r.id:''))}>{s}</button>)}</div>
  {k>=10?<MoreLab key={k+':'+q?.id} i={k-10} initial={initial}/>:<Lab key={k+':'+q?.id} k={k} initial={initial}/>}</>
 }
@@ -88,5 +89,5 @@ function Lab({k,initial}:{k:number,initial?:number[]}){
  if(k===7)view=<>{toggle('Chọn màu xanh thay cho đỏ')}<Steps rows={commands.map((cmd,i)=>cmd+' · '+['Mở nhóm',flag?'Đặt lam':'Đặt đỏ','1 đỉnh','2 đỉnh','3 đỉnh','Đóng nhóm'][i])} index={step} label="Lệnh và trạng thái" seek={i=>{N(i);R(false)}}/><svg className="plot" viewBox="0 0 200 120"><g fill={flag?'blue':'red'}>{step>=5?<path d="M30 100L170 100L100 10Z"/>:[[30,100],[170,100],[100,10]].slice(0,Math.max(0,step-1)).map(([x,y])=><circle key={x} cx={x} cy={y} r="3"/>)}</g></svg>Mô phỏng trạng thái OpenGL cổ điển. Chấm tròn chỉ đánh dấu đỉnh đã gửi. Mỗi đỉnh nhận màu hiện thời lúc gọi glVertex. Hình hoàn chỉnh được minh họa sau glEnd.</>
  if(k===8)view=<>{sliders('Độ sâu A|Độ sâu B',1,12)}{toggle('Chiếu song song')}<svg className="plot" viewBox="0 0 240 120">{[a,b].map((z,i)=><circle key={i} cx={60+i*120} cy={60} r={flag?30:55/z} fill={i?'#f49541':'#5572ff'}/>)}</svg>Hai vật cùng bán kính. Khi chiếu phối cảnh, bán kính ảnh tỷ lệ nghịch với khoảng cách dọc trục nhìn. Chiếu song song giữ tỉ lệ ở hai độ sâu.</>
  if(k===9)view=<>{sliders('Bán kính',1,16)}<Plot trace circle active={8*step+7} points={circle.flat()}/><Steps label="Điểm và F tại trung điểm kế" rows={circle.map(([[x,y]])=>xy([x,y])+' · F = '+((x+1)**2+(y-.5)**2-a*a))} index={step} seek={i=>{N(i);R(false)}}/><p>Tâm O, điểm đang xét {xy(circle[step][0])}. Đổi dấu và hoán vị sinh {new Set(circle[step].map(xy)).size} điểm phân biệt.</p></>
- return <section className="card lab"><h2>{labs[k][1]}</h2><p>{labs[k][2]}</p><div className="actions">{max>0&&<><button disabled={!n} onClick={()=>{R(false);N(step-1)}}>Lùi</button><button className="primary" onClick={()=>{if(step===max)N(0);R(!run)}}>{run?'Tạm dừng':'Chạy'}</button><button disabled={step>=max} onClick={()=>{R(false);N(step+1)}}>Tiến</button><span>{step+1}/{max+1}</span><select aria-label="Tốc độ" value={speed} onChange={e=>S(+e.target.value)}>{[1300,650,325].map((v,i)=><option key={v} value={v}>{[0.5,1,2][i]}×</option>)}</select></>}<button className="outline" onClick={()=>{R(false);P(init);N(0);F(false);setScale(1);setCenter(origin);resetInk(reset+1)}}>Đặt lại</button></div>{view}<p>{dict[labs[k][0]]&&<a href={article(dict[labs[k][0]])}>Xem lý thuyết →</a>}</p></section>
+ return <section className="card lab"><h2>{labs[k][1]}</h2><p>{labs[k][2]}</p><div className="actions">{max>0&&<><button disabled={!n} onClick={()=>{R(false);N(step-1)}}>Lùi</button><button className="primary" onClick={()=>{if(step===max)N(0);R(!run)}}>{run?'Tạm dừng':'Chạy'}</button><button disabled={step>=max} onClick={()=>{R(false);N(step+1)}}>Tiến</button><span>{step+1}/{max+1}</span><select aria-label="Tốc độ" value={speed} onChange={e=>S(+e.target.value)}>{[1300,650,325].map((v,i)=><option key={v} value={v}>{[0.5,1,2][i]}×</option>)}</select></>}<button className="outline" onClick={()=>{R(false);P(init);N(0);F(false);setScale(1);setCenter(origin);resetInk(reset+1)}}>Đặt lại</button></div>{view}<p>{dict[labs[k][0]]&&<a href={sitePath(article(dict[labs[k][0]]))}>Xem lý thuyết →</a>}</p></section>
 }

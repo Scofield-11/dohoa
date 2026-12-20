@@ -1,3 +1,4 @@
+import {sitePath,routePath} from './paths'
 import {get,set} from 'idb-keyval'
 import {useSyncExternalStore} from 'react'
 import {correct,causes,dict,empty,questions,shuffled,type DB,type Run,type Answer} from './data'
@@ -67,16 +68,16 @@ export async function restore(data:DB){
  if(confirm('Thay dữ liệu trên trình duyệt này bằng bản sao có '+data.attempts.length+' lượt trả lời? Bản hiện tại được lưu dự phòng.')){
  await set('pixel-previous',db)
  await set('pixel-course-v1',data)
- db=data;history.replaceState({},'','/');notify();scrollTo(0,0)
+ db=data;history.replaceState({},'',sitePath('/'));notify();scrollTo(0,0)
  }
 }
 export const article=(t:Topic)=>'/ly-thuyet/'+pad(t.ch)+'/'+t.id+'#'+t.id
-export const here=()=>location.pathname+location.search+location.hash
+export const here=()=>routePath()+location.search+location.hash
 export const runURL=(r:Run)=>'/'+(r.exam?'thi-thu':'trac-nghiem')+'/luot/'+r.id
 export const resumeURL=(t:Topic)=>article(t).replace('#','?tiep=1#')
 const panel=()=>document.querySelector<HTMLElement>('.panel')
 function remember(){
- const [,part,route,id]=location.pathname.split('/')
+ const [,part,route,id]=routePath().split('/')
  if(route==='luot'&&db.runs[id]&&!location.search){
  const r=db.runs[id]
  r.scroll={i:r.i,y:scrollY,focus:document.activeElement?.id||r.scroll?.focus||''}
@@ -106,7 +107,7 @@ export function position(){
  const details=document.getElementById(key)
  if(details instanceof HTMLDetailsElement)details.open=true
  }
- const r=db.runs[location.pathname.split('/')[3]]
+ const r=db.runs[routePath().split('/')[3]]
  const old=r?.scroll?.i===r?.i&&!location.search?r?.scroll:undefined
  const focus=document.getElementById(state?.focus||old?.focus||'')
  if(p){
@@ -126,11 +127,11 @@ export function go(url:string,replace=false,preserve=false){
  next.searchParams.set('tu',history.state.originRun)
  url=next.pathname+next.search+next.hash
  }
- const run=location.pathname.split('/')[3]
- const from=history.state?.originRun||(location.pathname.includes('/luot/')&&!location.search?run:undefined)
- const linked=from&&(next.searchParams.get('tu')===from||next.searchParams.has('doc')&&next.pathname===location.pathname)
+ const run=routePath().split('/')[3]
+ const from=history.state?.originRun||(routePath().includes('/luot/')&&!location.search?run:undefined)
+ const linked=from&&(next.searchParams.get('tu')===from||next.searchParams.has('doc')&&next.pathname===routePath())
  if(from&&next.pathname.endsWith('/luot/'+from)&&!next.search&&history.state?.hops){history.go(-history.state.hops);return}
- history[replace?'replaceState':'pushState']({y:preserve?scrollY:undefined,originRun:linked?from:undefined,hops:linked?(history.state?.hops||0)+1:0},'',url)
+ history[replace?'replaceState':'pushState']({y:preserve?scrollY:undefined,originRun:linked?from:undefined,hops:linked?(history.state?.hops||0)+1:0},'',sitePath(url))
  notify()
  requestAnimationFrame(position)
 }
@@ -145,7 +146,7 @@ export function start(qs:Q[],title:string,minutes=0,mix=false,parent?:string){
  const r:Run={id,versions:Object.fromEntries(qs.map(q=>[q.id,q.version])),title,exam:minutes>0,list,orders,answers,i:0,end:minutes?Date.now()+minutes*60000:undefined,parent}
  db.runs[id]=r
  if(minutes)db.exam=id;else if(!parent)db.learn=id
- save(false);go(runURL(r),location.pathname.includes("/cau/"))
+ save(false);go(runURL(r),routePath().includes("/cau/"))
 }
 export function grade(r:Run,q:Q){
  const a=r.answers[q.id]
@@ -159,7 +160,7 @@ export function submit(r:Run){
  for(const id of r.list)grade(r,questions[id])
  if(db.exam===r.id)delete db.exam
  save()
- if(location.pathname===runURL(r))go(runURL(r)+'?ket-qua',true)
+ if(routePath()===runURL(r))go(runURL(r)+'?ket-qua',true)
 }
 export function change(r:Run,q:Q,patch:Partial<Answer>,check=false){
  if(r.end&&!r.done&&Date.now()>=r.end)return submit(r)
